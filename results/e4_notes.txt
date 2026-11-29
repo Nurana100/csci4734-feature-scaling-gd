@@ -1,0 +1,2 @@
+The scaling time increases with the number of features for all five methods, with whitening and PCA-whitening showing the largest absolute increases. The relative ordering of the scalers changes slightly between n = 1,000 and n = 100,000. For example, standardization is slower than whitening for 100,000 samples with 10 features, but becomes faster with 200 features. All measured scaling times are below one second, with the maximum being approximately 0.67 seconds.
+

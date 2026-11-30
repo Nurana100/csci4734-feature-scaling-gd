@@ -1,0 +1,6 @@
+scaler,max_lr_times_L_all_seeds,min_median_steps
+none,,
+min-max,1.1764701979659162,3233.0
+standardize,1.7587439654131958,60.5
+whiten,1.8115469334934424,3.0
+pca-whiten,1.8115469334934435,3.0

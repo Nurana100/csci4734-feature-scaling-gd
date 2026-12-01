@@ -1,0 +1,48 @@
+Report draft - Nijat Alaskarli
+Parts: modeling (equal problems after scaling), experiments E3, E5, E6, results and discussion.
+
+a) Modeling: equal problems after scaling
+
+Every scaler in our code is a linear map of the raw features. It subtracts a mean vector mu and multiplies by a matrix A:
+
+    X_s = (X - mu) A
+
+For standardization A is diagonal with 1/sigma_j. For min-max A is diagonal with 1/range_j. For whitening A = Sigma^(-1/2). For PCA whitening A = V Lambda^(-1/2). With no scaling, A = I and mu = 0.
+
+Gradient descent then fits weights w_s and an intercept b_s on X_s. The prediction is X_s w_s + b_s = X (A w_s) + (b_s - mu^T A w_s). So the scaled model is the same as a raw model with
+
+    w_raw = A w_s,    b_raw = b_s - mu^T w_raw.
+
+This means the data part of the loss has the same value in both coordinate systems.
+
+The L2 penalty needs the same care. Ridge on the raw data penalizes ||w_raw||^2. In scaled coordinates this is ||A w_s||^2 = w_s^T (A^T A) w_s. So the matching penalty in scaled space is (lambda/2) w_s^T P w_s with the penalty matrix P = A^T A. The intercept is not penalized in either space.
+
+Why this keeps the problem identical: with P = A^T A, the scaled problem is only a change of variables of the raw ridge problem, so both the loss and the penalty take the same value for matching weights. Therefore every scaler has the same minimum value and, after mapping back with w_raw = A w_s, the same solution; only the path of gradient descent changes.
+
+Why a plain L2 penalty is a different problem: a plain penalty ||w_s||^2 on the scaled weights equals ||A^(-1) w_raw||^2 in raw units. This is a different penalty for each scaler, so each scaler would solve a different problem and we could not compare them fairly.
+
+b) Experiments: setup
+
+All data is synthetic (src/data_gen.py). There are 10 features, the feature scales grow from 1 up to the scale ratio, the features have equal correlation rho, and every feature has a mean offset. For linear regression the noise has standard deviation 0.5. The five scalers are none, standardize, min-max, whiten and PCA whiten.
+
+E3, learning-rate sensitivity (src/exp_lr_seeds.py). Linear regression with 2,000 rows, scale ratio 100, correlation 0.5 and lambda = 0.01. We try 29 learning rates on a log grid from 1e-6 to 10. Gradient descent stops when the loss is within 1e-8 of the optimum, with a limit of 5,000 steps. We repeat this for 10 seeds and write each learning rate as a multiple of 1/L, where L is the largest Hessian eigenvalue.
+
+E5, regularization (src/exp_reg.py). Linear regression with the same data (scale ratio 100, correlation 0.5, seed 0) and a stronger penalty, lambda = 0.1. For all five scalers we compute the optimal objective twice: once with the naive penalty (P = I on the scaled weights) and once with the equivalent penalty (P = A^T A).
+
+E6, test performance (src/exp_test_perf.py). We create 3,000 rows and use the first 2,000 for training and the last 1,000 for testing. Each scaler is fitted on the training rows only and then applied to the test rows. We run gradient descent (lambda = 0.01, limit 20,000 steps) and compute the test loss of the final weights and of the true optimum. We use 10 seeds, scale ratio 100 and two correlation levels, 0.5 and 0.99, for both linear and logistic regression.
+
+c) Results
+
+E3 (results/e3_seeds_summary.csv and results/e3_seeds.png). The largest learning rate that converged in all 10 seeds was 1.81/L for whitening and PCA whitening, 1.76/L for standardization and 1.18/L for min-max. Unscaled data never converged within 5,000 steps at any learning rate. All of these values are below the theory limit 2/L. At a learning rate of 1/L, whitening needs only 3 steps, because after whitening all Hessian eigenvalues are almost equal.
+
+E5 (results/e5_table.txt). With the equivalent penalty, every scaler reaches the same optimum, 0.1315. This is the same value as plain ridge on the raw data. With the naive penalty, the optimum depends on the scaler: 0.5661 for standardization, 3.9271 for min-max and 0.6904 for whitening and PCA whitening. Without scaling the two penalties are the same, because A = I.
+
+E6 (results/e6_test_performance_summary.csv, medians over 10 seeds). For linear regression with correlation 0.5, all converged scalers have test loss 0.2496, and unscaled data has 0.5993. With correlation 0.99, the converged scalers have 0.2495, min-max has 0.2687 and none has 0.2668; at this correlation min-max and none did not converge in any seed. The value 0.25 is the noise variance (0.5^2), so the converged models are as good as the data allows.
+
+d) Discussion
+
+(1) Same test error. All converged scalers solve the same problem with the matched penalty, so they reach the same raw weights and make the same predictions. That is why their test loss is identical to four decimals.
+
+(2) Why unscaled data looks worse. Its test loss is higher because gradient descent did not finish in 20,000 steps, not because the model generalizes worse. At the true optimum its test loss is also 0.2496, the same as the others. The same is true for min-max at correlation 0.99.
+
+(3) Limits of our study. We use only synthetic data with a known structure, so real data could behave differently. We study only linear and logistic regression, where the problem is convex and has one optimum. We also use one data size (2,000 training rows and 10 features), so we did not test how the results change with more rows or more features.

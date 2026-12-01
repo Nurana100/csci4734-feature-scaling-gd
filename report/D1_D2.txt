@@ -57,3 +57,4 @@ standardize   the correlation matrix R                      12.9
 whiten        the identity (plus the penalty)               1.0
 
 Whitening needs Σ^(−1/2), which requires an eigendecomposition. Whether that cost is worth the saved steps is what the cost experiment (E4) measures.
+Note: the tables in D1 and D2 use the seed-0 results of E1 and E2.

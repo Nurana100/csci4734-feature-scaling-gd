@@ -11,3 +11,4 @@ Why is min-max worse? At scale ratio 100, the min-max features have means of abo
 Whitening and PCA whitening gave identical results, and all scalers reached the same optimal objective value, so the comparison is fair. With 10 features, every scaler took about a millisecond or less. Whitening should become more expensive as the number of features grows, because it needs an eigendecomposition, and the cost experiment will measure whether its savings in steps are worth that.
 
 Overall, scaling reduces the number of steps by orders of magnitude, and whitening is the strongest method.
+Note: the numbers in this file are from seed 0. Medians over 10 seeds are in e1_e2_seeds_summary.csv.

@@ -5,3 +5,4 @@ Whitening is much less affected. For linear regression it needs only 3 to 14 ste
 The reason standardization suffers is that it only fixes the size of each feature separately, but the correlation between features stretches the loss surface into a long narrow valley. Whitening removes that correlation, so the surface becomes much closer to round.
 
 Min-max is the weakest scaler here. For linear regression it needs 6,155 steps with uncorrelated features and does not converge at correlation 0.99, and for logistic regression it did not converge in any setting. Without scaling, gradient descent did not converge in any setting.
+Note: the numbers in this file are from seed 0. Medians over 10 seeds are in e1_e2_seeds_summary.csv.

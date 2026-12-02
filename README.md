@@ -16,6 +16,7 @@ pip install -r requirements.txt
 
 # 2. Check that the code works
 python src/demo.py
+python -m jupyter lab            # live demo: open notebooks/demo.ipynb and run all cells (about 5 seconds)
 
 # 3. Steps vs feature scale and correlation (run from the repo folder)
 python src/experiment_seeds.py   # E1 and E2 over 10 seeds (takes about 10 minutes)
@@ -67,6 +68,7 @@ Linear regression, scale ratio 100, feature correlation 0.5, median over 10 seed
 - **Learning rate over 10 seeds (E3b):** the largest learning rate that converged in all 10 seeds (as a multiple of 1/L) is 1.81 for whitening, 1.76 for standardization and 1.18 for min-max, always below the limit 2, and unscaled data never converged.
 - **Test performance (E6):** every scaler that converges gives the same test loss (0.2496 for linear regression at correlation 0.5). Unscaled data is worse (0.5993) only because training did not finish, so scaling does not improve generalization, it makes gradient descent reach the same solution in far fewer steps.
 - **Regularization (E5, D4):** with the equivalent penalty every scaler reaches the same optimum (0.1315). With a plain L2 penalty on scaled features the optimum differs by scaler (0.5661 for standardization, 3.9271 for min-max, 0.6904 for whitening).
+- **Break-even (E4b):** at correlation 0.5 whitening saves 99 to 2,843 steps against a predicted break-even threshold of 2.5 to 52. At correlation 0 it saves only 2 to 13 steps, below the threshold from d = 25, yet it was still slightly faster in measured time, so the operation-count model of D5 is not exact.
 - **Cost (E4, D5):** whitening costs more to compute, but it pays off at every size we tested. On the largest data set (50,000 rows, 200 features) whitening needs 0.51 s in total, standardization 99 s, and unscaled gradient descent hit the 5,000-step limit after 205 s.
 
 ## Figures
@@ -100,8 +102,9 @@ Steps grow in proportion to the Hessian condition number (seed 0, linear regress
 | E5 | L2 penalty equivalent across scalers | Nijat | done |
 | E3b | E3 over 10 seeds | Nijat | done |
 | E6 | Test performance of each scaler | Nijat | done |
-| E4b | Break-even of whitening vs standardization, 10 seeds | Ilknur | in progress |
+| E4b | Break-even of whitening vs standardization, 10 seeds | Ilknur | done |
 | MLflow | Experiment tracking | Nurana | done |
+| Demo | Live demo notebook (`notebooks/demo.ipynb`) | Nijat | done |
 
 | Derivation | Topic | Owner | File |
 |---|---|---|---|
@@ -109,7 +112,7 @@ Steps grow in proportion to the Hessian condition number (seed 0, linear regress
 | D4 | Why the penalty matrix is `A^T A` | Nijat | `report/D4.txt` |
 | D5 | Computational cost and the break-even point of whitening | Ilknur | `report/D5_computational_cost.md` |
 
-Short notes with the numbers for each experiment are in `results/` (`e1_notes.txt`, `e2_notes.txt`, `e3_notes.txt`, `e4_notes.txt`, `e4_total_notes.txt`, `e5_notes.txt`).
+Short notes with the numbers for each experiment are in `results/` (`e1_notes.txt`, `e2_notes.txt`, `e3_notes.txt`, `e3_seeds_notes.txt`, `e4_notes.txt`, `e4_total_notes.txt`, `e4_breakeven_notes.txt`, `e5_notes.txt`, `e6_notes.txt`). Report drafts are in `report/`.
 
 ## Repository structure
 

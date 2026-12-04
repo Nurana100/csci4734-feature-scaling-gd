@@ -1,0 +1,19 @@
+**Questions for Nurana – D1 and D2**
+
+**Q1. Why does a larger condition number make gradient descent slower?**
+
+A large condition number means that the Hessian has a large difference between its maximum and minimum eigenvalues. The steep directions limit the step size, while progress in the flatter directions becomes slow. Therefore, gradient descent requires more iterations to converge.
+
+**Q2. Why does whitening still require many iterations when the feature correlation is extremely high?**
+
+Whitening transforms the data part of the Hessian into the identity matrix. However, the regularization penalty becomes lambda times the inverse covariance matrix. At extremely high correlations, this penalty increases the condition number and slows convergence.
+
+**Questions for Nijat – D4**
+
+**Q3. Why do we use P = A^T A instead of P = I after feature scaling?**
+
+Using P = A^T A preserves the original ridge regularization penalty in the scaled space. If we use P = I, each scaling method solves a different regularized optimization problem. Therefore, the optimal solutions may differ.
+
+**Q4. Why is the intercept not included in the regularization penalty?**
+
+Feature centering changes the intercept when converting the scaled model back to the original space. Penalizing the intercept would introduce additional terms involving the feature means. Leaving it unpenalized preserves the equivalence between the raw and scaled optimization problems.

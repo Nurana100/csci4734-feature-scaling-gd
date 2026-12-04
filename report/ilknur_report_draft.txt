@@ -1,0 +1,45 @@
+# Computational Cost and Experimental Evaluation
+
+## A. Modeling: Computational Cost of Scaling
+
+Let n be the number of samples and d be the number of features. Standardization and min-max scaling have a computational complexity of O(nd). Whitening is more expensive because it requires covariance computation, eigendecomposition, and matrix transformation. Its computational complexity is O(nd² + d³).
+
+One gradient descent iteration requires approximately 4nd operations because it involves two matrix-vector products. Therefore, the total computational cost includes both preprocessing and gradient descent.
+
+According to the D5 derivation, whitening pays off when the number of iterations saved, k, satisfies:
+
+k > d/4 + d²/(4n)
+
+When n is much larger than d, this threshold is approximately d/4.
+
+## B. Experimental Setup
+
+**E4 – Total computational cost**
+
+We tested three dataset sizes: 2,000 samples with 10 features, 20,000 samples with 50 features, and 50,000 samples with 200 features. We compared unscaled data, standardization, min-max scaling, whitening, and PCA-whitening. The maximum number of gradient descent iterations was 5,000. Total execution time was calculated as preprocessing time plus gradient descent time.
+
+**Break-even experiment**
+
+We fixed the number of samples at 5,000 and tested feature dimensions of 10, 25, 50, 100, and 200. We used correlations of 0.5, 0.1, and 0 and repeated the experiments over 10 random seeds. The number of iterations saved by whitening was compared with the theoretical break-even threshold.
+
+**E7 – Numerical robustness**
+
+We tested whitening under extremely high feature correlations ranging from 0.9 to 0.99999. Each experiment used 2,000 samples, 10 features, and 10 random seeds. The iteration limit was increased to 20,000. We measured convergence, iteration counts, condition numbers, and differences between the optimal raw weights.
+
+## C. Results
+
+According to e4_total_cost.csv, whitening converged in only 4 iterations on the largest dataset, with a total execution time of 0.506 seconds. Standardization required 2,319 iterations and 98.953 seconds. Without scaling, gradient descent reached the 5,000-iteration limit without convergence and required 204.584 seconds. These results show that whitening can compensate for its higher preprocessing cost by significantly reducing the number of iterations.
+
+The results in e4_breakeven_rho0.5_summary.csv show that whitening saved between 99 and 2,843 iterations at correlation 0.5. The corresponding theoretical thresholds ranged from 2.505 to 52. Therefore, the theoretical prediction agrees with the experimental results.
+
+At zero correlation, according to e4_breakeven_rho0_summary.csv, whitening saved only 2 to 13 iterations. These savings were below the theoretical thresholds at every tested dimension. However, whitening was still slightly faster in measured total execution time.
+
+According to e7_robustness_summary.csv, whitening converged in all 10 seeds at every tested correlation. Standardization failed to converge within the iteration limit from correlation 0.999 onward. At correlation 0.99999, whitening required approximately 9,134 iterations, but the median difference between the optimal raw weights remained approximately 1.05 × 10⁻¹¹. This indicates that whitening remained numerically reliable under the tested conditions.
+
+## D. Discussion
+
+The D5 prediction agrees with the experimental results for correlated features. However, at zero correlation, whitening was slightly faster even though the theoretical threshold was not reached. One possible explanation is that the theoretical model counts arithmetic operations without considering differences in the computational efficiency of matrix-matrix and matrix-vector operations.
+
+Whitening is particularly useful when features are strongly correlated or gradient descent requires many iterations. However, its additional preprocessing cost may not be justified when features are uncorrelated, especially as the number of features increases.
+
+Our study has several limitations. The reported execution times were measured on one computer, the break-even experiments used a fixed sample size of 5,000, and the experiments used synthetic data. Therefore, further experiments on real-world datasets and different hardware would be useful.
